@@ -72,4 +72,12 @@ if [ "$1" = "$FDEVICE" -o "$FOX_BUILD_DEVICE" = "$FDEVICE" ]; then
 	export FOX_USE_DATE_BINARY=1
 	export FOX_USE_NANO_EDITOR=1
 	export FOX_ENABLE_APP_MANAGER=1
+
+	# Set default built-in theme to AMOLED Black
+	local fox_top
+	fox_top="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." 2>/dev/null && pwd)"
+	if [ -f "${fox_top}/bootable/recovery/gui/theme/portrait_hdpi/themes/styles/Black.xml" ]; then
+		cp -f "${fox_top}/bootable/recovery/gui/theme/portrait_hdpi/themes/styles/Black.xml" \
+			"${fox_top}/bootable/recovery/gui/theme/portrait_hdpi/themes/style.xml"
+	fi
 fi
