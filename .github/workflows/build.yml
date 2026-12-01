@@ -46,7 +46,10 @@ jobs:
       - name: Configure swap space
         uses: pierotofy/set-swap-space@master
         with:
-          swap-size-gb: 24
+          swap-size-gb: 16
+
+      - name: Tune VM swappiness
+        run: sudo sysctl -w vm.swappiness=10
 
       - name: Install Android/OrangeFox build dependencies
         run: |
@@ -93,7 +96,7 @@ jobs:
           source build/envsetup.sh
           lunch twrp_a34x-eng
           set -e
-          mka adbd recoveryimage
+          m -j2 adbd recoveryimage
 
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
