@@ -1,0 +1,125 @@
+name: Build OrangeFox Recovery (a34x)
+
+on:
+  workflow_dispatch:
+    inputs:
+      OF_MAINTAINER:
+        description: "Maintainer name shown in OrangeFox"
+        required: true
+        default: "Unofficial"
+        type: string
+      FOX_BUILD_TYPE:
+        description: "OrangeFox build type"
+        required: true
+        default: "Unofficial"
+        type: choice
+        options:
+          - Unofficial
+          - Beta
+          - Stable
+      FOX_MAINTAINER_PATCH_VERSION:
+        description: "Optional whole-number patch version (e.g. 1 -> R12.0_1)"
+        required: false
+        default: ""
+        type: string
+      CREATE_RELEASE:
+        description: "Publish outputs to a GitHub Release"
+        required: false
+        default: false
+        type: boolean
+
+jobs:
+  build:
+    name: Build OrangeFox R12.0 (fox_12.1) for a34x
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout device tree
+        uses: actions/checkout@v4
+        with:
+          path: device_tree
+
+      - name: Free up runner disk space
+        uses: rokibhasansagar/slimhub_actions@main
+
+      - name: Configure swap space
+        uses: pierotofy/set-swap-space@master
+        with:
+          swap-size-gb: 24
+
+      - name: Install Android/OrangeFox build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y aria2
+          git clone --depth=1 https://gitlab.com/OrangeFox/misc/scripts.git -b master /tmp/ofox_scripts
+          sudo bash /tmp/ofox_scripts/setup/android_build_env.sh
+          rm -rf /tmp/ofox_scripts
+
+      - name: Sync OrangeFox fox_12.1 manifest
+        run: |
+          mkdir -p "${{ github.workspace }}/OrangeFox"
+          cd "${{ github.workspace }}/OrangeFox"
+          git config --global user.name "${{ github.actor }}"
+          git config --global user.email "${{ github.actor_id }}+${{ github.actor }}@users.noreply.github.com"
+          git config --global color.ui false
+          git clone --depth=1 https://gitlab.com/OrangeFox/sync.git -b master sync
+          cd sync
+          ./orangefox_sync.sh --branch 12.1 --path "${{ github.workspace }}/OrangeFox/fox_12.1"
+
+      - name: Install device tree into OrangeFox source
+        run: |
+          FOX_DIR="${{ github.workspace }}/OrangeFox/fox_12.1"
+          DT_DIR="${FOX_DIR}/device/samsung/a34x"
+          mkdir -p "$(dirname "${DT_DIR}")"
+          cp -a "${{ github.workspace }}/device_tree" "${DT_DIR}"
+          chmod +x "${DT_DIR}/vendorsetup.sh" \
+            "${DT_DIR}/avb_digest_patch.py" \
+            "${DT_DIR}/recovery/root/system/bin/postrecoveryboot.sh" \
+            "${DT_DIR}/recovery/root/system/bin/usb_otg_switcher"
+
+      - name: Build OrangeFox Recovery
+        env:
+          OF_MAINTAINER: ${{ inputs.OF_MAINTAINER }}
+          FOX_BUILD_TYPE: ${{ inputs.FOX_BUILD_TYPE }}
+          FOX_MAINTAINER_PATCH_VERSION: ${{ inputs.FOX_MAINTAINER_PATCH_VERSION }}
+        run: |
+          cd "${{ github.workspace }}/OrangeFox/fox_12.1"
+          export ALLOW_MISSING_DEPENDENCIES=true
+          if [ -z "${FOX_MAINTAINER_PATCH_VERSION}" ]; then
+            unset FOX_MAINTAINER_PATCH_VERSION
+          fi
+          set +e
+          source build/envsetup.sh
+          lunch twrp_a34x-eng
+          set -e
+          mka adbd recoveryimage
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: OrangeFox-R12.0-a34x
+          path: |
+            OrangeFox/fox_12.1/out/target/product/a34x/OrangeFox-*.zip
+            OrangeFox/fox_12.1/out/target/product/a34x/OrangeFox-*.img
+            OrangeFox/fox_12.1/out/target/product/a34x/OrangeFox-*.img.tar
+            OrangeFox/fox_12.1/out/target/product/a34x/OrangeFox-*.md5
+          if-no-files-found: error
+
+      - name: Create GitHub Release
+        if: ${{ inputs.CREATE_RELEASE == true }}
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: "ofox-r12.0-a34x-${{ github.run_id }}"
+          name: "OrangeFox R12.0 for Galaxy A34 5G (a34x) #${{ github.run_number }}"
+          files: |
+            OrangeFox/fox_12.1/out/target/product/a34x/OrangeFox-*.zip
+            OrangeFox/fox_12.1/out/target/product/a34x/OrangeFox-*.img
+            OrangeFox/fox_12.1/out/target/product/a34x/OrangeFox-*.img.tar
+            OrangeFox/fox_12.1/out/target/product/a34x/OrangeFox-*.md5
+          body: |
+            ## OrangeFox Recovery R12.0 (`fox_12.1`) for Samsung Galaxy A34 5G (`a34x`)
+            - **Maintainer:** `${{ inputs.OF_MAINTAINER }}`
+            - **Build Type:** `${{ inputs.FOX_BUILD_TYPE }}`
+            - **Commit:** `${{ github.sha }}`
+            - **Note:** FBE `/data` decryption is disabled (`TW_INCLUDE_CRYPTO := false`).
