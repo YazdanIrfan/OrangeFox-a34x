@@ -40,13 +40,13 @@ on post-fs
 
 on property:hwservicemanager.ready=true
     start tz_service
-    start vendor.keymint-default
-    start vendor.gatekeeper-1-0
 
 on property:vendor.tzdaemon=Ready
     setprop vendor.TEEGRIS.loaded true
     write /proc/iccc_ready 1
     start tzts_service
+    start vendor.keymint-default
+    start vendor.gatekeeper-1-0
 
 on property:ro.crypto.state=unsupported
     stop tz_service

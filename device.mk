@@ -22,3 +22,12 @@ PRODUCT_PACKAGES += \
 PRODUCT_PACKAGES += \
     android.hardware.fastboot@1.0-impl-mock \
     fastbootd
+
+# Crypto HAL dependencies
+PRODUCT_PACKAGES += \
+    android.hardware.gatekeeper@1.0 \
+    android.hardware.keymaster@4.0 \
+    android.hardware.keymaster@4.1 \
+    libkeymaster4support \
+    libkeymaster4_1support \
+    libhardware_legacy
