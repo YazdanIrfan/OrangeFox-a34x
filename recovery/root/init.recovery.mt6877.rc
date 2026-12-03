@@ -38,17 +38,15 @@ on post-fs
     symlink /dev/block/mapper/pl_a /dev/block/platform/bootdevice/by-name/preloader_raw_a
     symlink /dev/block/mapper/pl_b /dev/block/platform/bootdevice/by-name/preloader_raw_b
 
-    # Start TEEGRIS (tzdaemon)
+on property:hwservicemanager.ready=true
     start tz_service
-    wait_for_prop vendor.tzdaemon Ready
+    start vendor.keymint-default
+    start vendor.gatekeeper-1-0
+
+on property:vendor.tzdaemon=Ready
     setprop vendor.TEEGRIS.loaded true
     write /proc/iccc_ready 1
     start tzts_service
-    wait_for_prop vendor.tzts_daemon Ready
-
-on property:hwservicemanager.ready=true
-    start vendor.keymint-default
-    start vendor.gatekeeper-1-0
 
 on property:ro.crypto.state=unsupported
     stop tz_service
