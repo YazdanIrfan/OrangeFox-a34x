@@ -3,6 +3,21 @@ on init
     rm /efs
     mkdir /efs
     mkdir /sec_efs
+    mkdir /mnt/vendor 0755 root root
 
- #to cut charging battery path
+    #to cut charging battery path
     write /sys/class/power_supply/battery/siop_level 0
+
+on fs
+    wait /dev/block/by-name/efs
+    mount ext4 /dev/block/by-name/efs /efs wait
+    symlink /efs /mnt/vendor/efs
+    mkdir /mnt/vendor/efs/tee 0700 system system
+    mkdir /mnt/vendor/efs/DAK 0775 system system
+
+on post-fs
+    mkdir /dev/socket/iwt 0770 system system
+    mkdir /dev/socket/iwt/ca 0770 system system
+    mkdir /data/vendor 0755 root root
+    mkdir /data/vendor/tee 0700 system system
+    mkdir /data/vendor/keymaster 0775 system system

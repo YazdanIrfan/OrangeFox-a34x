@@ -79,7 +79,11 @@ jobs:
           chmod +x "${DT_DIR}/vendorsetup.sh" \
             "${DT_DIR}/avb_digest_patch.py" \
             "${DT_DIR}/recovery/root/system/bin/postrecoveryboot.sh" \
-            "${DT_DIR}/recovery/root/system/bin/usb_otg_switcher"
+            "${DT_DIR}/recovery/root/system/bin/usb_otg_switcher" \
+            "${DT_DIR}/recovery/root/vendor/bin/tzdaemon" \
+            "${DT_DIR}/recovery/root/vendor/bin/tzts_daemon" \
+            "${DT_DIR}/recovery/root/vendor/bin/hw/android.hardware.gatekeeper@1.0-service" \
+            "${DT_DIR}/recovery/root/vendor/bin/hw/android.hardware.security.keymint-service"
 
       - name: Build OrangeFox Recovery
         env:
@@ -125,4 +129,4 @@ jobs:
             - **Maintainer:** `${{ inputs.OF_MAINTAINER }}`
             - **Build Type:** `${{ inputs.FOX_BUILD_TYPE }}`
             - **Commit:** `${{ github.sha }}`
-            - **Note:** FBE `/data` decryption is disabled (`TW_INCLUDE_CRYPTO := false`).
+            - **Note:** FBE `/data` decryption is enabled (`TW_INCLUDE_CRYPTO := true`).

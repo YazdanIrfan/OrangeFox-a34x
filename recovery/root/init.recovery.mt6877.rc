@@ -37,3 +37,58 @@ on post-fs
     symlink /dev/block/mapper/pl_b /dev/block/by-name/preloader_raw_b
     symlink /dev/block/mapper/pl_a /dev/block/platform/bootdevice/by-name/preloader_raw_a
     symlink /dev/block/mapper/pl_b /dev/block/platform/bootdevice/by-name/preloader_raw_b
+
+    # Start TEEGRIS (tzdaemon)
+    start tz_service
+    wait_for_prop vendor.tzdaemon Ready
+    setprop vendor.TEEGRIS.loaded true
+    write /proc/iccc_ready 1
+    start tzts_service
+    wait_for_prop vendor.tzts_daemon Ready
+
+on property:hwservicemanager.ready=true
+    start vendor.keymint-default
+    start vendor.gatekeeper-1-0
+
+on property:ro.crypto.state=unsupported
+    stop tz_service
+    stop tzts_service
+    stop vendor.keymint-default
+    stop vendor.gatekeeper-1-0
+
+on property:ro.crypto.state=unencrypted
+    stop tz_service
+    stop tzts_service
+    stop vendor.keymint-default
+    stop vendor.gatekeeper-1-0
+
+on property:twrp.decrypt.done=true
+    stop tz_service
+    stop tzts_service
+    stop vendor.keymint-default
+    stop vendor.gatekeeper-1-0
+
+service tz_service /vendor/bin/tzdaemon
+    user root
+    group root
+    disabled
+    seclabel u:r:recovery:s0
+
+service tzts_service /vendor/bin/tzts_daemon
+    user root
+    group root
+    disabled
+    seclabel u:r:recovery:s0
+
+service vendor.gatekeeper-1-0 /vendor/bin/hw/android.hardware.gatekeeper@1.0-service
+    interface android.hardware.gatekeeper@1.0::IGatekeeper default
+    user root
+    group root
+    disabled
+    seclabel u:r:recovery:s0
+
+service vendor.keymint-default /vendor/bin/hw/android.hardware.security.keymint-service
+    user root
+    group root
+    disabled
+    seclabel u:r:recovery:s0

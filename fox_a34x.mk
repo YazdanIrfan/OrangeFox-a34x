@@ -43,7 +43,7 @@ OF_USE_LEGACY_BATTERY_SERVICES := 1
 OF_FORCE_PREBUILT_KERNEL := 1
 OF_ENABLE_ALL_PARTITION_TOOLS := 1
 
-# Quick backup list (excluding encrypted /data since TW_INCLUDE_CRYPTO is false)
+# Quick backup list
 OF_QUICK_BACKUP_LIST := /boot;/dtbo;/init_boot;/vendor_boot;/efs;/sec_efs;
 
 # Tools & addons
