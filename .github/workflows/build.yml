@@ -32,6 +32,7 @@ jobs:
   build:
     name: Build OrangeFox R12.0 (fox_12.1) for a34x
     runs-on: ubuntu-22.04
+    timeout-minutes: 120
     permissions:
       contents: write
     steps:
@@ -46,7 +47,7 @@ jobs:
       - name: Configure swap space
         uses: pierotofy/set-swap-space@master
         with:
-          swap-size-gb: 16
+          swap-size-gb: 8
 
       - name: Tune VM swappiness
         run: sudo sysctl -w vm.swappiness=10
@@ -54,10 +55,18 @@ jobs:
       - name: Install Android/OrangeFox build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y aria2
+          sudo apt-get install -y aria2 ccache
           git clone --depth=1 https://gitlab.com/OrangeFox/misc/scripts.git -b master /tmp/ofox_scripts
           sudo bash /tmp/ofox_scripts/setup/android_build_env.sh
           rm -rf /tmp/ofox_scripts
+
+      - name: Restore ccache
+        uses: actions/cache@v4
+        with:
+          path: ${{ github.workspace }}/.ccache
+          key: ccache-fox_12.1-a34x-${{ github.run_id }}
+          restore-keys: |
+            ccache-fox_12.1-a34x-
 
       - name: Sync OrangeFox fox_12.1 manifest
         run: |
@@ -69,6 +78,7 @@ jobs:
           git clone --depth=1 https://gitlab.com/OrangeFox/sync.git -b master sync
           cd sync
           ./orangefox_sync.sh --branch 12.1 --path "${{ github.workspace }}/OrangeFox/fox_12.1"
+          rm -rf "${{ github.workspace }}/OrangeFox/sync"
 
       - name: Install device tree into OrangeFox source
         run: |
@@ -91,7 +101,14 @@ jobs:
           OF_MAINTAINER: ${{ inputs.OF_MAINTAINER }}
           FOX_BUILD_TYPE: ${{ inputs.FOX_BUILD_TYPE }}
           FOX_MAINTAINER_PATCH_VERSION: ${{ inputs.FOX_MAINTAINER_PATCH_VERSION }}
+          USE_CCACHE: 1
+          CCACHE_EXEC: /usr/bin/ccache
+          CCACHE_DIR: ${{ github.workspace }}/.ccache
         run: |
+          df -h
+          free -h
+          ccache -M 4G
+          ccache -z
           cd "${{ github.workspace }}/OrangeFox/fox_12.1"
           export ALLOW_MISSING_DEPENDENCIES=true
           if [ -z "${FOX_MAINTAINER_PATCH_VERSION}" ]; then
@@ -101,7 +118,10 @@ jobs:
           source build/envsetup.sh
           lunch twrp_a34x-eng
           set -e
-          m -j2 adbd recoveryimage
+          JOBS=$(nproc)
+          [ "${JOBS}" -gt 3 ] && JOBS=3
+          m -j"${JOBS}" adbd recoveryimage
+          ccache -s
 
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
