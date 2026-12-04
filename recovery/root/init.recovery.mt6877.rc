@@ -11,6 +11,9 @@ on fs
     # set charging free due to it wait for USB activation
     start adbd
 
+on boot
+    setprop sys.usb.config adb
+
 on post-fs
     # Support A/B feature for EMMC and UFS boot region
     wait /dev/block/mmcblk0boot0 2
