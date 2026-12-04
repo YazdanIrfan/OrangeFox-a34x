@@ -119,7 +119,9 @@ jobs:
           lunch twrp_a34x-eng
           set -e
           JOBS=$(nproc)
-          [ "${JOBS}" -gt 3 ] && JOBS=3
+          if [ "${JOBS}" -gt 3 ]; then
+            JOBS=3
+          fi
           m -j"${JOBS}" adbd recoveryimage
           ccache -s
 
