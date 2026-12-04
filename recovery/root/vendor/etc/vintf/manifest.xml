@@ -3,7 +3,7 @@
         vendor/samsung/system/security/skeymaster/common/configs/rkp_skeymint_v100_manifest.xml
         vendor/samsung/system/security/skeymaster/common/configs/gatekeeper_manifest.xml
 -->
-<manifest version="8.0" type="device" target-level="5">
+<manifest version="4.0" type="device" target-level="5">
     <hal format="hidl" override="true">
         <name>android.hardware.gatekeeper</name>
         <transport>hwbinder</transport>

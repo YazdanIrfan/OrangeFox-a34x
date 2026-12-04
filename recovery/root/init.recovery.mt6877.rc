@@ -39,32 +39,47 @@ on post-fs
     symlink /dev/block/mapper/pl_b /dev/block/platform/bootdevice/by-name/preloader_raw_b
 
 on property:hwservicemanager.ready=true
+    start prep_tee
+
+on property:vendor.tee.ready=1
     start tz_service
 
 on property:vendor.tzdaemon=Ready
     setprop vendor.TEEGRIS.loaded true
     write /proc/iccc_ready 1
     start tzts_service
+
+on property:vendor.tzts_daemon=Ready
     start vendor.keymint-default
     start vendor.gatekeeper-1-0
 
 on property:ro.crypto.state=unsupported
-    stop tz_service
-    stop tzts_service
-    stop vendor.keymint-default
     stop vendor.gatekeeper-1-0
+    stop vendor.keymint-default
+    stop tzts_service
+    stop tz_service
+    exec u:r:recovery:s0 root root -- /system/bin/umount /mnt/vendor_ro
 
 on property:ro.crypto.state=unencrypted
-    stop tz_service
-    stop tzts_service
-    stop vendor.keymint-default
     stop vendor.gatekeeper-1-0
+    stop vendor.keymint-default
+    stop tzts_service
+    stop tz_service
+    exec u:r:recovery:s0 root root -- /system/bin/umount /mnt/vendor_ro
 
 on property:twrp.decrypt.done=true
-    stop tz_service
-    stop tzts_service
-    stop vendor.keymint-default
     stop vendor.gatekeeper-1-0
+    stop vendor.keymint-default
+    stop tzts_service
+    stop tz_service
+    exec u:r:recovery:s0 root root -- /system/bin/umount /mnt/vendor_ro
+
+service prep_tee /system/bin/prep_tee.sh
+    user root
+    group root
+    oneshot
+    disabled
+    seclabel u:r:recovery:s0
 
 service tz_service /vendor/bin/tzdaemon
     user root

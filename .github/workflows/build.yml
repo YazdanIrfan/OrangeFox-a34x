@@ -79,6 +79,7 @@ jobs:
           chmod +x "${DT_DIR}/vendorsetup.sh" \
             "${DT_DIR}/avb_digest_patch.py" \
             "${DT_DIR}/recovery/root/system/bin/postrecoveryboot.sh" \
+            "${DT_DIR}/recovery/root/system/bin/prep_tee.sh" \
             "${DT_DIR}/recovery/root/system/bin/usb_otg_switcher" \
             "${DT_DIR}/recovery/root/vendor/bin/tzdaemon" \
             "${DT_DIR}/recovery/root/vendor/bin/tzts_daemon" \

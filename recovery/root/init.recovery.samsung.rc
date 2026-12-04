@@ -15,7 +15,7 @@ on post-fs
     mkdir /data/vendor/tee 0700 system system
     mkdir /data/vendor/keymaster 0775 system system
 
-on property:hwservicemanager.ready=true
+    wait /dev/block/by-name/efs 2
     mount ext4 /dev/block/by-name/efs /efs rw
     symlink /efs /mnt/vendor/efs
     mkdir /mnt/vendor/efs/tee 0700 system system
