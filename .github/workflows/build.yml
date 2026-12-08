@@ -80,6 +80,7 @@ jobs:
           cp -a "${{ github.workspace }}/device_tree" "${DT_DIR}"
           chmod +x "${DT_DIR}/vendorsetup.sh" \
             "${DT_DIR}/avb_digest_patch.py" \
+            "${DT_DIR}/recovery/root/system/bin/load_modules.sh" \
             "${DT_DIR}/recovery/root/system/bin/postrecoveryboot.sh" \
             "${DT_DIR}/recovery/root/system/bin/prep_tee.sh" \
             "${DT_DIR}/recovery/root/system/bin/usb_otg_switcher" \
